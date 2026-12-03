@@ -106,6 +106,9 @@ ORIGEM_PEDIDO_FILTRO = "TikTok"
 # Bases do relatório PICKUP (Guilherme, 2026-08-11) — só essas contam, o
 # resto do retorno da API (outras ~20 bases da rede) é descartado.
 # Reduzido em 05/10/2026: saíram COT-SP, CARAP-SP, CARAP 02-SP e S-CSVD-SP.
+# PA RENNER-CAB-SP adicionada em 10/11/2026 (pedido do Guilherme) -- nome
+# exato confirmado no export JMS (coluna "Nome da filial"), com prefixo
+# "PA " (diferente das outras bases franquia desta lista).
 BASES_PICKUP = [
     "CHM-SP",
     "CLP-SP",
@@ -114,6 +117,7 @@ BASES_PICKUP = [
     "ITUP-SP",
     "JND 02-SP",
     "JND-SP",
+    "PA RENNER-CAB-SP",
     "S-CSVD-SP",
     "S-FREG-SP",
 ]
