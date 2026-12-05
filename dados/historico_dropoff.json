@@ -128,5 +128,70 @@
       "total": 0,
       "taxa_pct": null
     }
+  ],
+  "2026-12-04": [
+    {
+      "base": "CHM-SP",
+      "pendente": 37,
+      "coletado": 3413,
+      "total": 3450,
+      "taxa_pct": 98.93
+    },
+    {
+      "base": "CLP-SP",
+      "pendente": 0,
+      "coletado": 0,
+      "total": 0,
+      "taxa_pct": null
+    },
+    {
+      "base": "F JND-SP",
+      "pendente": 0,
+      "coletado": 0,
+      "total": 0,
+      "taxa_pct": null
+    },
+    {
+      "base": "F S-JRG-SP",
+      "pendente": 0,
+      "coletado": 0,
+      "total": 0,
+      "taxa_pct": null
+    },
+    {
+      "base": "ITUP-SP",
+      "pendente": 0,
+      "coletado": 0,
+      "total": 0,
+      "taxa_pct": null
+    },
+    {
+      "base": "JND 02-SP",
+      "pendente": 372,
+      "coletado": 5672,
+      "total": 6044,
+      "taxa_pct": 93.85
+    },
+    {
+      "base": "JND-SP",
+      "pendente": 0,
+      "coletado": 0,
+      "total": 0,
+      "taxa_pct": null
+    },
+    {
+      "base": "S-CSVD-SP",
+      "pendente": 636,
+      "coletado": 10947,
+      "total": 11583,
+      "taxa_pct": 94.51
+    },
+    {
+      "base": "S-FREG-SP",
+      "pendente": 0,
+      "coletado": 0,
+      "total": 0,
+      "taxa_pct": null
+    }
   ]
 }
