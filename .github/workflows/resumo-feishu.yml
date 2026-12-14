@@ -18,6 +18,10 @@ on:
         description: "So gerar os prints/cartoes (ficam nos artifacts), sem enviar nada"
         type: boolean
         default: false
+      dia_referencia:
+        description: "Reenviar o resumo de um dia passado (AAAA-MM-DD, o dia dos numeros). Vazio = normal"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -41,7 +45,7 @@ jobs:
       # Fonte chinesa pros cabecalhos bilingues dos prints (modo imagem).
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
       - run: pip install -r requirements-bot.txt
-      - run: python bot_feishu.py ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.force && '--force' || '' }}
+      - run: python bot_feishu.py ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.force && '--force' || '' }} ${{ inputs.dia_referencia && format('--dia-referencia {0}', inputs.dia_referencia) || '' }}
         env:
           JMS_TOKEN_INDICADORES: ${{ secrets.JMS_TOKEN_INDICADORES }}
           DB_HOST: ${{ secrets.DB_HOST }}

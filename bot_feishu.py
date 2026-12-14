@@ -31,7 +31,7 @@ import logging
 import os
 import sys
 import time
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import bot_cards as bc
@@ -253,11 +253,21 @@ def main(argv=None) -> int:
     ap.add_argument("--sem-saudacao", action="store_true", help="não manda a mensagem de saudação (útil em testes repetidos)")
     ap.add_argument("--force", action="store_true", help="ignora o lock do dia")
     ap.add_argument("--sem-espera", action="store_true", help="não espera o Pickup/Dropoff de D-1 serem gravados")
+    ap.add_argument("--dia-referencia", default="",
+                    help="reenvio de um dia passado (AAAA-MM-DD = o 'D-1' do resumo): só os blocos de fechamento "
+                         "(Pickup, Dropoff, Transferência, Expedição) + EPOP, sem lock e sem gravar previsão")
     args = ap.parse_args(argv)
     selecionados = {int(x) for x in args.blocos.split(",") if x.strip()} or None
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
     hoje = bd.hoje_sp()
+    if args.dia_referencia:
+        # Reenvio de dia passado (ex.: fim de semana em que o token caiu, 14/12/2026):
+        # as previsões falam de "hoje" e não fazem sentido pra trás, então só vão
+        # os blocos 1-4. Blocos parciais = sem lock e sem gravar previsão.
+        hoje = date.fromisoformat(args.dia_referencia) + timedelta(days=1)
+        selecionados = selecionados or {1, 2, 3, 4}
+        args.sem_espera = True
     modo = feishu_api.modo()
     if not args.dry_run and modo is None:
         log.warning("Feishu não configurado (FEISHU_WEBHOOK_URL ou FEISHU_APP_ID/SECRET/DESTINO) — nada a fazer.")
