@@ -1,0 +1,33 @@
+name: Heartbeat token JMS
+
+# Mantém o token do JMS vivo na nuvem (ele morre com ~30 min sem uso),
+# sem depender do PC ligado nem do Render. Repo público = minutos do
+# Actions sem limite. O cron do GitHub pode atrasar alguns minutos; a cada
+# 10 min sobra folga dentro da janela de 30.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: heartbeat-jms
+  cancel-in-progress: false
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: heartbeat_jms.py
+          sparse-checkout-cone-mode: false
+      - run: pip install --quiet requests
+      - run: python heartbeat_jms.py
+        env:
+          JMS_TOKEN: ${{ secrets.JMS_TOKEN }}
+          JMS_OPERATOR_CODE: ${{ secrets.JMS_OPERATOR_CODE }}
+          JMS_TOKEN_INDICADORES: ${{ secrets.JMS_TOKEN_INDICADORES }}
