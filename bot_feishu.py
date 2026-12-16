@@ -261,6 +261,14 @@ def main(argv=None) -> int:
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
     hoje = bd.hoje_sp()
+    # O schedule nativo do GitHub (rede de segurança da rotina das 08:15) às
+    # vezes atrasa muitas horas: o de 15/12/2026 só disparou 02:10 de 16/12 e
+    # mandou o resumo "de hoje" com o D-1 ainda aberto (transferência 100%),
+    # travando o lock do dia. Agendado só envia entre 08h e 12h de Brasília.
+    hora_sp = datetime.now(bd.FUSO).hour
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and not (8 <= hora_sp < 12):
+        log.warning("Disparo agendado fora da janela 08h-12h BRT (%02dh) — atrasado, não envia.", hora_sp)
+        return 0
     if args.dia_referencia:
         # Reenvio de dia passado (ex.: fim de semana em que o token caiu, 14/12/2026):
         # as previsões falam de "hoje" e não fazem sentido pra trás, então só vão
