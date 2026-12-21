@@ -2,32 +2,45 @@ name: Heartbeat token JMS
 
 # Mantém o token do JMS vivo na nuvem (ele morre com ~30 min sem uso),
 # sem depender do PC ligado nem do Render. Repo público = minutos do
-# Actions sem limite. O cron do GitHub pode atrasar alguns minutos; a cada
-# 10 min sobra folga dentro da janela de 30.
+# Actions sem limite.
+#
+# 21/12/2026: o cron */10 do GitHub só disparava a cada 3-6 h, então cada
+# run agora fica ~5h50 pingando a cada 8 min e dispara o próximo antes de
+# terminar (corrente com sobreposição). O schedule é só reserva: se já há
+# uma corrente viva, ele pinga uma vez e sai. Ver heartbeat_jms.py.
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
+    inputs:
+      pai:
+        description: "Run que disparou este (preenchido sozinho pela corrente)"
+        required: false
+        default: ""
+      minutos:
+        description: "Só pra teste: duração curta em minutos (vazio = normal, ~5h50)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
-
-concurrency:
-  group: heartbeat-jms
-  cancel-in-progress: false
+  actions: write   # listar runs e disparar o próximo da corrente
 
 jobs:
   heartbeat:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: heartbeat_jms.py
           sparse-checkout-cone-mode: false
       - run: pip install --quiet requests
-      - run: python heartbeat_jms.py
+      - run: python heartbeat_jms.py --loop
         env:
           JMS_TOKEN: ${{ secrets.JMS_TOKEN }}
           JMS_OPERATOR_CODE: ${{ secrets.JMS_OPERATOR_CODE }}
           JMS_TOKEN_INDICADORES: ${{ secrets.JMS_TOKEN_INDICADORES }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_PAI: ${{ inputs.pai }}
+          HB_MINUTOS: ${{ inputs.minutos }}
