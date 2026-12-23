@@ -1107,10 +1107,10 @@
   "2026-12-22": [
     {
       "base": "CHM-SP",
-      "pendente": 221,
-      "coletado": 4457,
-      "total": 4678,
-      "taxa_pct": 95.28
+      "pendente": 231,
+      "coletado": 4465,
+      "total": 4696,
+      "taxa_pct": 95.08
     },
     {
       "base": "CLP-SP",
@@ -1142,10 +1142,10 @@
     },
     {
       "base": "JND 02-SP",
-      "pendente": 41,
-      "coletado": 5100,
-      "total": 5141,
-      "taxa_pct": 99.2
+      "pendente": 42,
+      "coletado": 5101,
+      "total": 5143,
+      "taxa_pct": 99.18
     },
     {
       "base": "JND-SP",
@@ -1156,10 +1156,10 @@
     },
     {
       "base": "S-CSVD-SP",
-      "pendente": 536,
-      "coletado": 10515,
-      "total": 11051,
-      "taxa_pct": 95.15
+      "pendente": 518,
+      "coletado": 10442,
+      "total": 10960,
+      "taxa_pct": 95.27
     },
     {
       "base": "S-FREG-SP",
