@@ -1,0 +1,51 @@
+name: EPOP SEM FOTO diario (Feishu)
+
+# Pedido do Guilherme (30/12/2026): todo dia 08:30 BRT, no grupo do EPOP
+# (FEISHU_WEBHOOK_EPOP_URL), 1 cartao geral + 1 cartao por base com quem
+# ficou sem foto no EPOP de D-1 (motorista, lojas TikTok/TEMU, pacotes).
+# Dado direto do JMS (epop_sem_foto.py). As fotos continuam subindo ao longo
+# do dia: de manha bate com o export que ele baixa.
+on:
+  schedule:
+    - cron: "30 11 * * *" # 08:30 BRT
+  workflow_dispatch:
+    inputs:
+      dia:
+        description: "Dia AAAA-MM-DD (vazio = ontem)"
+        type: string
+        default: ""
+      dry_run:
+        description: "So montar os cartoes (artifact), sem enviar"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: epop-sem-foto
+  cancel-in-progress: false
+
+jobs:
+  epop-sem-foto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: America/Sao_Paulo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python epop_sem_foto.py --grupo epop ${{ inputs.dia && format('--dia {0}', inputs.dia) || '' }} ${{ (github.event_name == 'schedule' || inputs.dry_run == false) && '--enviar' || '' }}
+        env:
+          JMS_TOKEN_INDICADORES: ${{ secrets.JMS_TOKEN_INDICADORES }}
+          FEISHU_WEBHOOK_EPOP_URL: ${{ secrets.FEISHU_WEBHOOK_EPOP_URL }}
+          FEISHU_WEBHOOK_EPOP_KEYWORD: ${{ secrets.FEISHU_WEBHOOK_EPOP_KEYWORD }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cartoes-epop-sem-foto
+          path: saida_bot/epop_sem_foto_*.json
+          if-no-files-found: ignore
