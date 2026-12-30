@@ -162,10 +162,9 @@ def saudacao(D: dict, teste: bool) -> str:
     return f"Bom dia!\nSegue resumo das operações do dia {dia}."
 
 
-def _filtrar(blocos: list, selecionados: set[int] | None) -> list:
-    if not selecionados:
-        return blocos
-    return [b for i, b in enumerate(blocos, start=1) if i in selecionados]
+def _filtrar(blocos: list, selecionados: set[int] | None, excluidos: set[int] | None = None) -> list:
+    return [b for i, b in enumerate(blocos, start=1)
+            if (not selecionados or i in selecionados) and not (excluidos and i in excluidos)]
 
 
 def enviar_imagens(texto: str, blocos: list, avisos: list[str]):
@@ -250,6 +249,8 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="só renderiza em saida_bot/, sem lock, sem envio, sem gravar")
     ap.add_argument("--teste", action="store_true", help="envia marcado como TESTE, sem lock e sem gravar a previsão")
     ap.add_argument("--blocos", default="", help="números dos blocos a enviar, ex.: 1,5 (padrão: todos)")
+    ap.add_argument("--excluir", default="",
+                    help="números dos blocos a NÃO enviar, ex.: 3 (continua sendo o envio do dia: trava e grava a previsão)")
     ap.add_argument("--sem-saudacao", action="store_true", help="não manda a mensagem de saudação (útil em testes repetidos)")
     ap.add_argument("--force", action="store_true", help="ignora o lock do dia")
     ap.add_argument("--sem-espera", action="store_true", help="não espera o Pickup/Dropoff de D-1 serem gravados")
@@ -258,6 +259,9 @@ def main(argv=None) -> int:
                          "(Pickup, Dropoff, Transferência, Expedição) + EPOP, sem lock e sem gravar previsão")
     args = ap.parse_args(argv)
     selecionados = {int(x) for x in args.blocos.split(",") if x.strip()} or None
+    # --excluir (30/12/2026, pedido do Guilherme): resumo adiantado sem a Transferência
+    # (bloco 3), que só fecha D-1 perto das 09h; ela vai depois com --blocos 3 --sem-saudacao.
+    excluidos = {int(x) for x in args.excluir.split(",") if x.strip()} or None
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
     hoje = bd.hoje_sp()
@@ -297,12 +301,13 @@ def main(argv=None) -> int:
             texto = None if args.sem_saudacao else saudacao(D, args.teste)
             if modo == "cartao":
                 wh = feishu_api.Webhook()
-                enviar_cartoes(wh, texto, _filtrar(blocos_cartoes(D, wh.rodape), selecionados),
+                enviar_cartoes(wh, texto, _filtrar(blocos_cartoes(D, wh.rodape), selecionados, excluidos),
                                [] if selecionados else D["avisos"])
             else:
-                enviar_imagens(texto, _filtrar(blocos_imagens(D), selecionados), [] if selecionados else D["avisos"])
+                enviar_imagens(texto, _filtrar(blocos_imagens(D), selecionados, excluidos), [] if selecionados else D["avisos"])
             try:
-                enviar_epop_extra(D)
+                if not selecionados or args.dia_referencia:  # envio parcial de blocos não repete o card do EPOP
+                    enviar_epop_extra(D)
             except Exception:
                 log.exception("Falha ao enviar card extra do EPOP (não bloqueia o resumo principal).")
             if real and D["prev_bases"] and D["prev_pas"] and not selecionados:
