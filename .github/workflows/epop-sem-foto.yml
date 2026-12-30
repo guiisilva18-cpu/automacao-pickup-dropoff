@@ -5,9 +5,10 @@ name: EPOP SEM FOTO diario (Feishu)
 # ficou sem foto no EPOP de D-1 (motorista, lojas TikTok/TEMU, pacotes).
 # Dado direto do JMS (epop_sem_foto.py). As fotos continuam subindo ao longo
 # do dia: de manha bate com o export que ele baixa.
+# Gatilho UNICO: rotina da nuvem do Claude Code "Disparo EPOP SEM FOTO 08:30
+# BRT" (workflow_dispatch com dry_run=false). Sem schedule nativo de proposito:
+# ele atrasa horas e, junto com a rotina, mandaria o cartao 2x no mesmo dia.
 on:
-  schedule:
-    - cron: "30 11 * * *" # 08:30 BRT
   workflow_dispatch:
     inputs:
       dia:
@@ -38,7 +39,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements.txt
-      - run: python epop_sem_foto.py --grupo epop ${{ inputs.dia && format('--dia {0}', inputs.dia) || '' }} ${{ (github.event_name == 'schedule' || inputs.dry_run == false) && '--enviar' || '' }}
+      - run: python epop_sem_foto.py --grupo epop ${{ inputs.dia && format('--dia {0}', inputs.dia) || '' }} ${{ inputs.dry_run == false && '--enviar' || '' }}
         env:
           JMS_TOKEN_INDICADORES: ${{ secrets.JMS_TOKEN_INDICADORES }}
           FEISHU_WEBHOOK_EPOP_URL: ${{ secrets.FEISHU_WEBHOOK_EPOP_URL }}
